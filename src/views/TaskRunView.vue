@@ -6,13 +6,9 @@
       </div>
       <div id="main-output" class="flex flex-col grow overflow-y-auto p-3">
         <template v-if="state.uihistory.length > 0">
-          <TurnView v-for="(turn, i) in state.uihistory" :key="i"
-            :turn="turn" :index="i"
-            :prev-from="i > 0 ? state.uihistory[i - 1].from : ''"
-            :top-level-agent="topLevelAgent"
-            :is-busy="isBusy"
-            :custom-html-tags="customHtmlTags"
-            @restart="confirmRestartAtTurn($event)" />
+          <TurnView v-for="(turn, i) in state.uihistory" :key="i" :turn="turn" :index="i"
+            :prev-from="i > 0 ? state.uihistory[i - 1].from : ''" :top-level-agent="topLevelAgent" :is-busy="isBusy"
+            :custom-html-tags="customHtmlTags" @restart="confirmRestartAtTurn($event)" />
         </template>
         <div v-if="state.isLoadingModel" class="pl-6 text-semilight">
           Loading {{ state.currentModel.id }} model ...
@@ -208,6 +204,7 @@ async function exec() {
   state.isLoadingModel = true;
   nUserInteraction.value++;
   const p = prompt.value;
+  //console.log("Infer options:", inferOptions);
   const opts: AgentInferenceOptions & Record<string, any> = toRaw(inferOptions);
   //console.log("OPTS", opts);
   prompt.value = "";
@@ -280,6 +277,7 @@ async function exec() {
       }
     }
   }
+  //console.log("OPTS PARAMS", opts.params);
   //if (state.backends[inferOptions.backend].type == "llamacpp") {
   opts.return_progress = true;
   //} else {

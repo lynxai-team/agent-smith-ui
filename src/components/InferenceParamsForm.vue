@@ -71,7 +71,7 @@ type ParamKey = 'temperature' | 'top_k' | 'top_p' | 'min_p' |
 
 function setParam(key: ParamKey, value: number | null) {
     if (!value) {
-        inferOptions.params[key] = undefined;
+        delete inferOptions.params[key];
     }
     else {
         inferOptions.params[key] = value;

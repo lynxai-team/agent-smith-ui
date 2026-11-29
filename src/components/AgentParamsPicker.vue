@@ -163,6 +163,7 @@ function useAgentSettings() {
         propagateInferParams: switchPropagateIp.value,
         useAgentSettings: switchUseAgentsSettings.value,
     }
+    //console.log("AGENT SETTINGS", data);
     emit("end", data)
 }
 
