@@ -96,6 +96,7 @@ import { inferOptions, srv, state, uistate } from '../state.js';
 import InferenceParamsForm from './InferenceParamsForm.vue';
 import SwListbox from './vibe/listbox/SwListbox.vue';
 import SwSwitch from './vibe/switch/SwSwitch.vue';
+import { defaultInferenceParams } from '../conf.js';
 
 const props = defineProps<{
     agentSpec: AgentSpec;
@@ -206,8 +207,8 @@ async function saveAgentsSettings() {
 }
 
 function applySamplingPreset(preset: SamplingPreset) {
-    //console.log("Apply preset", preset);
-    const ips = Object.keys(toRaw(inferOptions.params));
+    //console.log("Apply preset", toRaw(preset));
+    const ips = Object.keys(defaultInferenceParams);
     for (const ip of ips) {
         inferOptions.params[ip] = preset[ip] ?? undefined;
     }

@@ -219,7 +219,7 @@ async function exec() {
     pr = srv.agentSpec.value.prompt.replace("{prompt}", p);
     agentHistoryManager.reset();
     uihistoryManager.newTurn("user", props.name, 0, { user: pr });
-    agentHistoryManager.newTurn("user", props.name, { user: pr });
+    //agentHistoryManager.newTurn("user", props.name, { user: pr });
     opts.history = [];
   } else {
     if (srv.agentSpec.value?.workflow) {
@@ -227,18 +227,18 @@ async function exec() {
       delete srv.agentSpec.value.workflow
     }
     // conversation continues
-    opts.history = [...toRaw(state.history)];
-    //console.log("HIST", toRaw(state.history));
+    opts.history = [...toRaw(agentHistoryManager.mainAgent.history)];
     uihistoryManager.newTurn("user", props.name, state.history.length - 1, { user: pr });
     agentHistoryManager.newTurn("user", props.name, { user: pr });
   }
-  state.history.push({ user: pr });
+  //state.history.push({ user: pr });
   nodes.value = [];
   thinkingNodes.value = [];
   nextTick(() => {
     setMainHeight();
     scrollOutput(true, 50);
-  })
+  });
+  //console.log("HIST", toRaw(opts.history));
   //taskEvents.onTaskStart();
   /*const tid = setInterval(() => {
     tps.value = taskEvents.perf.tps.value;
@@ -287,15 +287,20 @@ async function exec() {
         "effort": opts.params.extra.reasoning_effort,
       }
     }*/
-    if (opts.params.chat_template_kwargs?.enable_thinking) {
+    if (!opts.params.chat_template_kwargs?.enable_thinking) {
       opts.reasoning = {
         "effort": "xhigh",
       }
     }
-    delete opts.params.chat_template_kwargs
+    if (opts.params.chat_template_kwargs?.reasoning_effort) {
+      opts.reasoning = {
+        "effort": opts.params.chat_template_kwargs.reasoning_effort,
+      }
+    }
+    //delete opts.params.chat_template_kwargs
   }
   //}
-  //console.log("RUN", opts.params);
+  //console.log("RUN", opts);
   await srv.executeAgent(p, opts);
   //taskEvents.onTaskEnd();
   //clearInterval(tid);
@@ -391,6 +396,7 @@ function restartAtTurn(n: number) {
   prompt.value = state.uihistory[n - 1].user ?? "";
   const at = state.uihistory[n - 1].agentTurn;
   state.uihistory = state.uihistory.slice(0, n - 1);
+  agentHistoryManager.mainAgent.history = agentHistoryManager.mainAgent.history.slice(0, n - 1);
   console.log("Restart n", n - 1, "at", at);
   if (at > 0) {
     state.history = state.history.slice(0, n - 1);
