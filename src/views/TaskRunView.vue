@@ -94,6 +94,13 @@
                 :class="stream.length == 0 && toolCallsState.tcs.length == 0 ? 'text-semilight' : ''">
                 <StopIcon width="24" height="24"></StopIcon>
               </button>
+              <button class="btn flex justify-end p-3" v-if="!srv.isPaused.value" @click="srv.pause()"
+                :disabled="!taskEvents.isStreaming && toolCallsState.tcs.length == 0">
+                <PauseIcon width="24" height="24"></PauseIcon>
+              </button>
+              <button class="btn flex justify-end p-3" v-else @click="srv.endPause()">
+                <PlayIcon width="24" height="24"></PlayIcon>
+              </button>
               <button class="btn flex justify-end p-3" @click="exec()"
                 :class="prompt?.length == 0 ? 'text-semilight' : ''">
                 <SendIcon width="24" height="24"></SendIcon>
@@ -142,6 +149,8 @@ import TurnTitle from '../widgets/TurnTitle.vue';
 import TurnView from '../widgets/TurnView.vue';
 import ChartNode from '../components/ChartNode.vue';
 import EditorLinkNode from '../components/EditorLinkNode.vue';
+import PauseIcon from '../widgets/icons/PauseIcon.vue';
+import PlayIcon from '../widgets/icons/PlayIcon.vue';
 
 const props = defineProps({
   name: {
@@ -219,7 +228,7 @@ async function exec() {
     pr = srv.agentSpec.value.prompt.replace("{prompt}", p);
     agentHistoryManager.reset();
     uihistoryManager.newTurn("user", props.name, 0, { user: pr });
-    //agentHistoryManager.newTurn("user", props.name, { user: pr });
+    agentHistoryManager.newTurn("user", props.name, { user: pr });
     opts.history = [];
   } else {
     if (srv.agentSpec.value?.workflow) {
