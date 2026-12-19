@@ -26,7 +26,7 @@
             </ThinkingNode>
           </template>
           <template v-else>
-            <MarkdownRender v-if="uistate.viewMode == 'markdown'" :content="stream" custom-id="main" :typewriter="true"
+            <MarkdownRender v-if="uistate.viewMode == 'markdown'" :content="stream" custom-id="main"
               :custom-html-tags="customHtmlTags" class="pl-3 mdr" :final="true" :batch-rendering="true"
               :defer-nodes-until-visible="true" :max-live-nodes="320" :live-node-buffer="60" smooth-streaming="auto"
               fade />

@@ -7,7 +7,7 @@ import type { UiToolTurn } from "../interfaces.js";
 import { createAwaiter } from "../utils.js";
 import { msg } from "./notify.js";
 
-let isDebug = false;
+let isDebug = true;
 let parseScheduled = true;
 const PARSE_INTERVAL_MS = 100;
 
@@ -99,7 +99,6 @@ const useTaskEvents = (
     const onEndThinking: AgentInferenceOptions["onEndThinking"] = (from: string) => {
         if (debug) { console.log("ON THINKING END", from) };
         hasThinking.value = false;
-        isStreaming.value = false;
         uihistoryManager.newTurn("think", from, state.history.length - 1, {
             think: stream.value,
         });
@@ -136,10 +135,11 @@ const useTaskEvents = (
         }
         //state.history[state.history.length - 1].tools = [t];
         const tcip = toolCallsState.tcs.findIndex(a => a.id == tc.id);
-        /*if (tcip === -1) {
-            throw new Error(`onToolCall: tool call in progress ${JSON.stringify(tc, null, 2)} not found`)
-        }*/
-        toolCallsState.tcs.splice(tcip, 1);
+        if (tcip >= 0) {
+            toolCallsState.tcs.splice(tcip, 1);
+        } else if (debug) {
+            console.log("TOOL CALL: in-progress entry not found for", tc.id);
+        }
         if (type == "agent" || tc.name == "run-agent") {
             //console.log("SET CA onToolCall", tc.name, currentAgent.value, "=>", from);
             currentAgent.value = tc.name == "run-agent" ? tc?.arguments?.name! : tc.name;
@@ -239,11 +239,11 @@ const useTaskEvents = (
         scrollOutput(true, 100)
     };
 
-    const onThink: AgentInferenceOptions["onThink"] = (txt: string, from: string) => {
+    /*const onThink: AgentInferenceOptions["onThink"] = (txt: string, from: string) => {
         if (debug) { console.log("ON THINK", from, txt); }
         nextTick(async () => { stream.value = ""; });
         _updateScrolling();
-    };
+    };*/
 
     const onTurnEnd: AgentInferenceOptions["onTurnEnd"] = (hts: Array<HistoryTurn>, from: string) => {
         isStreaming.value = false;
@@ -275,9 +275,9 @@ const useTaskEvents = (
     }
 
     const onPromptProcessingProgress = (progress: PromptProcessingInProgressStats, from: string) => {
-        if (debug) {
+        /*if (debug) {
             console.log("PPP", progress)
-        }
+        }*/
         if (state.isLoadingModel) {
             state.isLoadingModel = false;
         }
@@ -369,7 +369,6 @@ const useTaskEvents = (
             onToken,
             onThinkingToken,
             onStartThinking,
-            onEndThinking,
             onToolCall,
             onToolCallEnd,
             onConfirmToolUsage,
@@ -378,7 +377,7 @@ const useTaskEvents = (
             onTurnStart,
             onTurnEnd,
             onAssistant,
-            onThink,
+            onEndThinking,
             onToolCallInProgress,
             onPromptProcessingProgress,
             onToolCallToken,
